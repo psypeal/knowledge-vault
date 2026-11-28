@@ -100,7 +100,8 @@ New vaults also include `.vault/.gitignore`, so research material stays out of v
 ```text
 .vault/
 ├── .gitignore               Privacy-first Git exclusion
-├── agent.md                 Retrieval hints learned from repeated queries
+├── agent.json               Retrieval hints recorded after queries
+├── agent.md                 Readable rendering of agent.json
 ├── inbox/                   Files waiting for the process workflow
 ├── originals/               Preserved PDFs, HTML, and other source artifacts
 ├── preferences.md           Domain and compilation preferences
@@ -109,7 +110,7 @@ New vaults also include `.vault/.gitignore`, so research material stays out of v
 │   ├── <slug>.md            Compact extracted source
 │   └── <slug>.tree.json     Optional PageIndex tree
 ├── sources.json             Enabled research-source preferences
-├── templates/
+├── templates/               Concept, summary, and inbox note templates
 └── wiki/
     ├── concepts/            Cross-source concept articles
     ├── summaries/           Per-source summaries
@@ -126,6 +127,8 @@ Open `.vault/` directly in Obsidian to browse links and graph relationships. Use
 - One canonical `knowledge-vault` skill routes every workflow in Codex and Claude Code.
 - Claude Code slash commands are manual wrappers over that same skill, not independent implementations.
 - `scripts/kv.py` owns manifest/index state transitions, locking, atomic writes, rollback, rebuilds, and linting.
+- Workflows read vault state through compact `kv.py` commands (`pending`, `search`, `tree`, `lint`, `status`) instead of loading the manifest, index, or whole wiki into context. Queries rank articles with a local BM25 search, so their cost stays flat as the vault grows.
+- Compiled articles follow the canonical `concept.md` and `summary.md` templates; rebuild and lint read the same fields.
 - Source-derived values travel through JSON request files rather than shell interpolation.
 - Legacy `.sh` entry points remain as compatibility adapters; current workflows call Python directly.
 
@@ -174,7 +177,7 @@ Removing the plugin does not delete project `.vault/` directories.
 
 ## Existing vaults
 
-The `.vault/` format remains backward compatible. Re-running initialization refreshes missing `AGENTS.md` or `CLAUDE.md` guidance without replacing vault data.
+The `.vault/` format remains backward compatible. After upgrading, ask to initialize the vault again: this adds missing directories and templates and replaces the old `## Knowledge Vault` section in `AGENTS.md` and `CLAUDE.md` with the current marked block, without touching vault data. Then lint the vault. Cleanup runs `kv.py normalize`, which adds the canonical `sources` and `updated` fields to older concept articles, and fixes legacy source types with `update-manifest <slug> type=<type>`.
 
 Installs from `2.4.1` or earlier may still use the old marketplace name. Re-add it once:
 

@@ -1,6 +1,6 @@
 {
   "name": "knowledge-vault",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Local research knowledge vault for Codex and Claude Code, with source ingestion, grounded querying, and optional academic MCP integrations.",
   "author": {
     "name": "psypeal"

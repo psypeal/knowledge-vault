@@ -64,4 +64,6 @@ Run this section only when the user explicitly selects PDF tree indexing.
 
    Never copy API keys into the plugin directory or vault files.
 
-The installer pins PageIndex to a reviewed upstream revision under `~/.local/share/knowledge-vault/`. PDF ingestion builds `.vault/raw/<slug>.tree.json` when the install and credential are available; otherwise it falls back to normal text extraction.
+4. Verify with `<python> "${KV_PLUGIN_ROOT}/scripts/build_tree.py" --check`; it prints `{"ready": true, ...}` or the missing piece.
+
+The installer pins PageIndex to a reviewed upstream revision under `~/.local/share/knowledge-vault/`. PDF ingestion builds `.vault/raw/<slug>.tree.json` and a bounded Document Map in the raw body when the check passes; otherwise it falls back to normal text extraction.

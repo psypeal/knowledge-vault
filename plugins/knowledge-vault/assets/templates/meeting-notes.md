@@ -2,19 +2,14 @@
 title: ""
 source: ""
 type: meeting
-ingested: ""
 tags: []
-compiled: false
+date: ""
+attendees: []
 ---
 
-## Attendees
+<!-- Save in .vault/inbox/ and run the process workflow; ingestion adds vault state fields. -->
 
-
-## Agenda
-
-
-## Notes
-
+## Decisions
 
 ## Action Items
 
@@ -22,5 +17,6 @@ compiled: false
 |-------|--------|-----|
 |       |        |     |
 
-## Decisions
+## Context
 
+## Notes

@@ -1,5 +1,5 @@
 ---
-description: Audit and repair wiki article quality
+description: Repair lint findings and wiki article quality
 disable-model-invocation: true
 ---
 
