@@ -1,6 +1,6 @@
 ---
 description: Compile pending sources into wiki articles
-argument-hint: "[source-slug]"
+argument-hint: "[source-slug ...]"
 disable-model-invocation: true
 ---
 

@@ -1,48 +1,47 @@
+# Query
+
 Question: `$ARGUMENTS`
+
+Stop at the first tier that answers the question. Compiled knowledge usually suffices; trees and source pages are for exact detail.
 
 ## Procedure
 
-A 4-tier cascade: stop at the lowest tier that answers the question. Compiled knowledge is fast and usually enough; trees and originals are reserved for ground-truth detail.
+1. **Search.** Turn the question into 3-8 plain keywords (names, methods, outcomes, synonyms; letters, digits, and hyphens only) and run:
 
-### Tier 1 — Index
-Read `.vault/wiki/index.md`. Pick 2-4 candidate items (summaries or concepts) likely to hold the answer.
+   ```text
+   <python> "${KV_PLUGIN_ROOT}/scripts/kv.py" search <keyword> <keyword> ...
+   ```
 
-### Tier 2 — Compiled knowledge
-Read those 2-4 files in `.vault/wiki/concepts/` and `.vault/wiki/summaries/`. **Most queries should end here.** If the answer is plain enough from compiled knowledge, write it concisely with `[[wikilinks]]` to sources and stop.
+   Each result shows its kind, slug, path, a matching snippet, and `tree` or `original <path>` flags. If nothing matches, retry once with synonyms. If there is still nothing, say the vault has no coverage and suggest ingest or collect. A `pending` result is an uncompiled source; it can answer the question, but mention that it is not compiled yet.
 
-### Tier 3 — Tree reasoning (PageIndex)
-Drop here only when tier 2 lacks the *specific* detail (an exact statistic, a numeric threshold, a paragraph the user wants quoted, a methodology subtlety). For each candidate source slug:
-1. Check whether `.vault/raw/<slug>.tree.json` exists.
-2. Read the tree — it's a hierarchical TOC with `title`, `summary`, `start_index`, `end_index` (page numbers).
-3. Reason over titles + summaries to identify the *single section* most likely to hold the answer. Capture its `start_index` and `end_index`.
+2. **Read compiled knowledge.** Open the 1-3 most relevant result files. Most queries end here: answer concisely and cite sources with `[[slug]]`.
 
-If no tree exists for any candidate, skip to tier 4 with the raw markdown body instead.
+3. **Tree** (only when step 2 lacks a specific figure, quote, threshold, or method detail, and the result is flagged `tree`):
 
-### Tier 4 — Source extraction
-Pull just the relevant pages from the original document with the bounded extraction helper:
+   ```text
+   <python> "${KV_PLUGIN_ROOT}/scripts/kv.py" tree <slug> <keyword> <keyword> ...
+   ```
 
-```text
-<python> "${KV_PLUGIN_ROOT}/scripts/extract_pdf.py" .vault/originals/<slug>.pdf --first <start_index> --last <end_index>
-```
+   It ranks the tree's sections and prints their page ranges. Pick the single best section.
 
-If the helper reports that `pdftotext` is missing, tell the user to install Poppler and answer from tier 2/3 evidence instead of failing. For non-PDF originals, read `.vault/raw/<slug>.md` directly; there is no tree-driven page extraction.
+4. **Source pages.** Extract only that page range from the original shown in the search result:
 
-Read that excerpt, then answer with the precise quote/figure/number, citing both `[[wiki/summaries/<slug>]]` and the page range.
+   ```text
+   <python> "${KV_PLUGIN_ROOT}/scripts/extract_pdf.py" <original-path> --first <start> --last <end>
+   ```
 
-## Files NOT to read
+   For a PDF without a tree, read `.vault/raw/<slug>.md` first, then extract at most 5 pages you can locate from it. For non-PDF originals, read the raw file. If `pdftotext` is missing, answer from the earlier tiers and say that page-level verification was unavailable. Cite the page range with the `[[slug]]`.
 
-`preferences.md`, `agent.md`, `agent-update-rules.md`, `writing-rules.md`, `_backlinks.json`, `.manifest.json`, `.state.json`, `sources.json`, the `vendor/` directory, or anything in `.vault/Clippings/` or `.vault/inbox/`. Stay in the four-tier path above.
+5. **Record the result** after answering, with the highest tier used and the slugs whose content supported the answer:
 
-## When to do more
+   ```text
+   <python> "${KV_PLUGIN_ROOT}/scripts/kv.py" agent-record --tier <2|3|4> --cited <slug> ... --terms <same keywords>
+   ```
 
-**File the answer** ONLY when the user says "file it" or "save this". Then write to `.vault/wiki/outputs/` and run `<python> "${KV_PLUGIN_ROOT}/scripts/kv.py" rebuild`.
+   This one-line update improves later search ranking. Skip it if no vault content was used.
 
-**Update `.vault/agent.md`** ONLY after 3+ queries in the same session. Then read `${KV_PLUGIN_ROOT}/skills/knowledge-vault/references/agent-update-rules.md`.
+Do not read `preferences.md`, `writing-rules.md`, or anything in `.vault/inbox/` or `.vault/Clippings/`.
 
-**Agent pre-routing** ONLY if `total_queries >= 5` in `.vault/agent.md`. Read it before the index.
+## Filing an answer
 
-## Notes
-
-- **Cost discipline**: tier 3 reads a JSON tree (small); tier 4 reads only the page range identified by tier 3. We never load whole PDFs into context.
-- **Graceful degradation**: vaults from v2.3.0 have no trees and no `.vault/originals/`. Tier 3 silently skips; tier 4 falls back to reading `.vault/raw/<slug>.md`. The query still works.
-- **Track tier-3/4 fallbacks**: when answering required tier 3 or 4, increment `vault_stats.tier3_fallbacks` in `.vault/agent.md` next time it's updated. High counts suggest the corresponding wiki summary should be expanded by the next compile.
+Only when the user asks to file or save it, write `.vault/wiki/outputs/<YYYY-MM-DD>-<topic-slug>.md` with frontmatter `title`, `created`, `question`, and `sources: [...]`, then run `<python> "${KV_PLUGIN_ROOT}/scripts/kv.py" rebuild`. When the answer connects two concepts that are not yet related, add each to the other's `related` list only if two or more sources support the link directly, or one source supports it explicitly; record weaker, inferred links only in the output.

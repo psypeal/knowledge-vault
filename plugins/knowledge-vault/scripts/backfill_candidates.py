@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from kv import parse_frontmatter
+from kv import parse_frontmatter, visible_markdown
 
 
 TARGET_TYPES = {"paper", "article", "report", "manual", "filing", "guideline", "dataset"}
@@ -28,7 +28,7 @@ def main() -> None:
         "from_url": [],
         "unrecoverable": [],
     }
-    for path in sorted(raw.glob("*.md")):
+    for path in visible_markdown(raw):
         frontmatter, _ = parse_frontmatter(path)
         if not frontmatter or str(frontmatter.get("type", "")).lower() not in TARGET_TYPES:
             continue

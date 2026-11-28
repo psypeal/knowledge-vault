@@ -1,29 +1,19 @@
+# Lint
+
 ## Procedure
 
-**Step 1 — Automated checks (via script, no tokens):**
+1. Run the deterministic checks and write the dated report:
 
-```bash
-<python> "${KV_PLUGIN_ROOT}/scripts/kv.py" lint
-```
+   ```text
+   <python> "${KV_PLUGIN_ROOT}/scripts/kv.py" lint --report
+   ```
 
-This checks manifest/raw/summary consistency, malformed state, stale concepts, missing links, orphaned files, thin articles, duplicate aliases, and original/tree integrity. A critical integrity error returns exit code 2 but still prints structured JSON; save that output and continue the report.
+   The output is compact JSON: totals, `counts` per category, at most 15 `findings` per category, `concept_count`, `top_concepts` (most linked), and the `report` path. It checks manifest, raw, and summary consistency; legacy types; concept and summary frontmatter; broken `[[wikilinks]]`; orphans; thin, long, and editorial articles; duplicate aliases; preserved originals; and PageIndex trees. Exit code 2 means critical integrity findings; the report is still written. A second report on the same day gets a time suffix instead of overwriting the first. The full finding lists are in the report, so do not rerun with `--limit 0` unless you are fixing them.
 
-Check 9a flags raw items whose `original_path:` points to a missing file, and orphan files in `originals/` without a matching `raw/<slug>.md`. Check 9b flags items with `has_tree: true` whose `tree.json` is missing or invalid.
+2. Model checks run only when `concept_count >= 5`:
+   - **Contradictions:** read the articles in `top_concepts` and list conflicting claims, citing both sources.
+   - **Gaps:** from those articles' Limitations and Related sections, suggest 1-3 missing topics that would connect the vault.
 
-**Step 2 — Model checks (only if vault has 5+ concepts):**
+   Replace `_Not run._` under `## Model Checks` in the report with these results, or with `Vault too small for contradiction and gap checks.` when skipped.
 
-Only read articles for these two checks if `.vault/wiki/.state.json` shows `concept_count >= 5`. Otherwise skip and report "Vault too small for contradiction/gap checks."
-
-- **Check 1 (Contradictions)**: Read the 5 most-connected concepts (from `.vault/wiki/_backlinks.json`; pick slugs with most backlinks). Look for conflicting claims. Cite both sources.
-- **Check 7 (Gap analysis)**: From the `.vault/wiki/index.md` concept table only, suggest 1-3 missing topics that would strengthen connections.
-
-**Step 3 — Write report:**
-
-Combine script output and model checks into `.vault/wiki/outputs/lint-YYYY-MM-DD.md`. Run:
-
-```bash
-<python> "${KV_PLUGIN_ROOT}/scripts/kv.py" rebuild
-<python> "${KV_PLUGIN_ROOT}/scripts/kv.py" update-state .vault last_lint=<ISO-UTC-timestamp>
-```
-
-Print summary: "Vault lint: X critical, Y warnings, Z suggestions." Keep output terse — do not echo full article contents.
+3. Reply: `Vault lint: X critical, Y warnings, Z suggestions.` Name the categories behind any critical findings and offer cleanup when there is something to fix. Do not echo article contents.

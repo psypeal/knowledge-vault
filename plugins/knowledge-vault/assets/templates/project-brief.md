@@ -2,13 +2,12 @@
 title: ""
 source: ""
 type: notes
-ingested: ""
 tags: []
-compiled: false
 ---
 
-## TL;DR
+<!-- Save in .vault/inbox/ and run the process workflow; ingestion adds vault state fields. -->
 
+## TL;DR
 
 ## Overview
 
@@ -18,15 +17,11 @@ compiled: false
 
 ## Goals
 
-
 ## Non-Goals
-
 
 ## Current State
 
-
-## Risks / Unknowns
-
+## Risks and Unknowns
 
 ## Next Actions
 

@@ -2,8 +2,15 @@
 title: ""
 source: ""
 type: clip
-ingested: ""
 tags: []
-compiled: false
 ---
 
+<!-- Save in .vault/Clippings/ and run the process workflow; ingestion adds vault state fields. -->
+
+## Metadata
+
+## Thesis
+
+## Evidence
+
+## Relevance
